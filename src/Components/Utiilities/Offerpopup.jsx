@@ -109,7 +109,7 @@ function OfferPopup(props) {
     { key: "Asset 365", text: "Asset 365" },
     { key: "Employee Onboarding 365", text: "Employee Onboarding 365" },
     { key: "Task 365", text: "Task 365" },
-    { key: "Performance Management 365", text: "Performance Management 365" },
+    { key: "Performance 365", text: "Performance 365" },
     { key: "Recruitment Management 365", text: "Recruitment Management 365" },
     { key: "CLM 365 - Contract Management 365 ", text: "CLM 365 - Contract Management" },
     { key: "Time Off Manager 365", text: "Time Off Manager 365" },

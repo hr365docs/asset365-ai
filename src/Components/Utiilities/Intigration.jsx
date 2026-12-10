@@ -31,7 +31,7 @@ export default function Intigration() {
                 <div className="intcontainer">
                     <img className="intimage" src='https://ik.imagekit.io/zn4au2jftpm5/CLM365/Power%20virtual%20Agent%20(1)_F7DLaFcFoe.png?updatedAt=1735914125177' alt='logo'></img>
                     <h4 className="intsubheader">Power Virtual Agent</h4>
-                    <p className="intcontent">Build custom apps to enhance ticketing workflows and integrate seamlessly with Performance Management 365.</p>
+                    <p className="intcontent">Build custom apps to enhance ticketing workflows and integrate seamlessly with Performance 365.</p>
                 </div>
             </div>
         </div>

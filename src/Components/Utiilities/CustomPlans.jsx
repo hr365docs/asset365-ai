@@ -20,7 +20,7 @@ const calloutProps = {
 
 const CustomPlans = ({ AppName }) => {
   const [openStandardpopup, setOpenStandardpopup] = React.useState(false);
-  
+
   // Synchronous initial state check from localStorage
   const [isFromIndia, setIsFromIndia] = React.useState(() => {
     try {
@@ -53,7 +53,6 @@ const CustomPlans = ({ AppName }) => {
           const fromIndia = data.country === "IN";
           localStorage.setItem("ipInfo", JSON.stringify(data));
           setIsFromIndia(fromIndia);
-          // Rerender DOM immediately with fresh location
           getData(fromIndia);
           return data;
         }
@@ -63,10 +62,7 @@ const CustomPlans = ({ AppName }) => {
   }
 
   React.useEffect(() => {
-    // 1. Initial render with current/cached state
     getData(isFromIndia);
-
-    // 2. Fetch live IP
     getIpInfo();
 
     let textvarcolor;
@@ -101,31 +97,66 @@ const CustomPlans = ({ AppName }) => {
   }, []);
 
   function formatDynamicFeatureText(feature, plan, fromIndia) {
-    if (!fromIndia) return feature;
+    if (!feature) return "";
 
     const addOn = plan?.AddOns?.[0];
-    const hasINRAddon = addOn && (addOn.monthlyINR || addOn.priceINR);
-    if (!hasINRAddon) return feature;
+    const hasINRPrice = Boolean(
+      (plan?.priceINR && plan.priceINR !== 0 && plan.priceINR !== "0") ||
+        (plan?.actualPriceINR && plan.actualPriceINR !== 0 && plan.actualPriceINR !== "0") ||
+        (plan?.mrpINR && plan.mrpINR !== 0 && plan.mrpINR !== "0")
+    );
+    const showINR = fromIndia && hasINRPrice;
 
     const monthlyINR =
-      addOn.monthlyINR || (addOn.priceINR ? Math.round(addOn.priceINR / 12) : null);
-    const usersCount = addOn.noOfUsers ? parseInt(addOn.noOfUsers) : 50;
+      Number(addOn?.monthlyINR) ||
+      (addOn?.priceINR ? Math.round(Number(addOn.priceINR) / 12) : null);
+
+    const monthlyUSD =
+      Number(addOn?.monthlyUSD) ||
+      Number(addOn?.monthlyPrice) ||
+      (addOn?.price ? Number((Number(addOn.price) / 12).toFixed(2)) : null);
+
+    let formattedPrice = "";
+    if (showINR && monthlyINR) {
+      formattedPrice = `₹${monthlyINR.toLocaleString("en-IN")}`;
+    } else if (!showINR && monthlyUSD) {
+      formattedPrice = `$${Number.isInteger(monthlyUSD) ? monthlyUSD : monthlyUSD.toFixed(2)}`;
+    }
 
     let updated = feature;
 
-    if (monthlyINR) {
-      updated = updated.replace(
-        /Add-on\s+\$\d+(?:\.\d+)?\s+for every\s+(\d+)\s+users/gi,
-        (match, p1) => {
-          const count = parseInt(p1);
-          const cost =
-            count === usersCount
-              ? monthlyINR
-              : Math.round((monthlyINR / usersCount) * count);
-          return `Add-on ₹${cost.toLocaleString("en-IN")} for every ${count} users`;
-        }
-      );
+    // 1. Replace [PRICE-ADDON] directly with the exact add-on rate (never divide by a guessed user count)
+    if (/\[PRICE-ADDON\]/i.test(updated) && formattedPrice) {
+      updated = updated.replace(/\[PRICE-ADDON\]/gi, formattedPrice);
+      return updated;
     }
+
+    if (!showINR || !monthlyINR) return updated;
+
+    // Only scale proportionally if noOfUsers is explicitly specified in the add-on JSON
+    const explicitUsersCount = addOn?.noOfUsers ? parseInt(addOn.noOfUsers, 10) : null;
+
+    // 2. Handle legacy hardcoded "$X/user" descriptions
+    const perUserMonthly = explicitUsersCount
+      ? Math.round(monthlyINR / explicitUsersCount)
+      : monthlyINR;
+    updated = updated.replace(
+      /(?:Additional users at|Add-on)\s+\$\d+(?:\.\d+)?\/user/gi,
+      `Additional users at ₹${perUserMonthly.toLocaleString("en-IN")}/user`
+    );
+
+    // 3. Handle legacy hardcoded "$X for every Y users" descriptions
+    updated = updated.replace(
+      /Add-on\s+\$\d+(?:\.\d+)?\s+for\s+every\s+(\d+)\s+users/gi,
+      (match, p1) => {
+        const count = parseInt(p1, 10);
+        const cost =
+          explicitUsersCount && count !== explicitUsersCount
+            ? Math.round((monthlyINR / explicitUsersCount) * count)
+            : monthlyINR;
+        return `Add-on ₹${cost.toLocaleString("en-IN")} for every ${count} users`;
+      }
+    );
 
     return updated;
   }
@@ -133,35 +164,72 @@ const CustomPlans = ({ AppName }) => {
   async function getData(activeIsFromIndia = isFromIndia) {
     const showPriceFor = "Standard";
     try {
-      let plans;
+      let plans = null;
+
+      // Priority 1: CubicLogics REST API
       try {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 15000);
+        const cacheBuster = Date.now();
 
         const response = await fetch(
-          "https://www.cubiclogics.com/wp-json/external-api/v1/products",
+          `https://www.cubiclogics.com/wp-json/external-api/v1/products?t=${cacheBuster}`,
           { signal: controller.signal }
         );
         clearTimeout(timeout);
 
-        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-        const item = await response.json();
-        plans = item?.data?.value?.find((c) =>
-          c.ProductName?.trim()?.toLowerCase() === AppName?.trim()?.toLowerCase()
-        );
-      } catch (primaryError) {
+        if (response.ok) {
+          const item = await response.json();
+          const list = item?.data?.value || item?.value || (Array.isArray(item) ? item : []);
+          plans = list.find(
+            (c) =>
+              c.ProductName?.trim()?.toLowerCase() === AppName?.trim()?.toLowerCase() ||
+              c.ProductName?.trim()?.toLowerCase().includes(AppName?.trim()?.toLowerCase())
+          );
+        }
+      } catch (primaryError) {}
+
+      // Priority 2: Apps365 REST API
+      if (!plans) {
+        try {
+          const controller2 = new AbortController();
+          const timeout2 = setTimeout(() => controller2.abort(), 15000);
+          const cacheBuster2 = Date.now();
+
+          const response2 = await fetch(
+            `https://www.apps365.com/wp-json/external-api/v1/products?t=${cacheBuster2}`,
+            { signal: controller2.signal }
+          );
+          clearTimeout(timeout2);
+
+          if (response2.ok) {
+            const item2 = await response2.json();
+            const list2 = item2?.data?.value || item2?.value || (Array.isArray(item2) ? item2 : []);
+            plans = list2.find(
+              (c) =>
+                c.ProductName?.trim()?.toLowerCase() === AppName?.trim()?.toLowerCase() ||
+                c.ProductName?.trim()?.toLowerCase().includes(AppName?.trim()?.toLowerCase())
+            );
+          }
+        } catch (secondaryError) {}
+      }
+
+      // Priority 3: Power Automate Fallback
+      if (!plans) {
         try {
           const fallbackUrl =
             "https://defaultdb23acafbe244d519d6e5a51626269.7c.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/b562b2e400d448a0ada797c66e8c223c/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=bBdjf8dkuY4Nu44uv3l-HEYjt26o8TQUCRpJ8uuL2FU";
           const fallbackResponse = await fetch(fallbackUrl, { method: "GET" });
-          if (!fallbackResponse.ok) throw new Error(`Fallback HTTP error! Status: ${fallbackResponse.status}`);
-          const fallbackItem = await fallbackResponse.json();
-          plans = fallbackItem?.d?.results?.find((c) =>
-            c.ProductName?.trim()?.toLowerCase() === AppName?.trim()?.toLowerCase()
-          );
-        } catch (fallbackError) {
-          throw fallbackError;
-        }
+          if (fallbackResponse.ok) {
+            const fallbackItem = await fallbackResponse.json();
+            const list3 = fallbackItem?.d?.results || fallbackItem?.data?.value || [];
+            plans = list3.find(
+              (c) =>
+                c.ProductName?.trim()?.toLowerCase() === AppName?.trim()?.toLowerCase() ||
+                c.ProductName?.trim()?.toLowerCase().includes(AppName?.trim()?.toLowerCase())
+            );
+          }
+        } catch (fallbackError) {}
       }
 
       if (!plans) return;
@@ -180,10 +248,10 @@ const CustomPlans = ({ AppName }) => {
       }
 
       let parsedData = parseAndCombinePlans(plans);
-      const appNameLower = AppName?.trim()?.toLowerCase();
+      const appNameLower = (plans.ProductName || AppName || "").trim().toLowerCase();
 
-      // Only remove Standard for non-Helpdesk and non-Asset products
-      if (appNameLower !== "helpdesk 365") {
+      // Only remove Standard for non-Helpdesk products
+      if (!appNameLower.includes("helpdesk")) {
         parsedData = parsedData.filter((plan) => plan.title !== "Standard");
       }
 
@@ -209,65 +277,109 @@ const CustomPlans = ({ AppName }) => {
             ?.map((plan, index) => {
               const isContactus = plan.isContactus === "Yes";
               const isFree = plan.price == 0;
-              const isPromoPrice = plan.isPromoPrice == "Yes";
-              const showINR = activeIsFromIndia && Boolean(plan.priceINR);
-              const displayINRPrice = Number(plan.priceINR).toLocaleString("en-IN");
+              const isPromoPrice = plan.isPromoPrice === "Yes";
+              const isPromoActive = PromoPlan === "Yes" && isPromoPrice;
+
+              // 1. Resolve USD Pricing
+              const activeUSDPrice = isPromoActive
+                ? (plan.promoPrice ?? plan.price)
+                : (plan.MRPprice ?? plan.actualPrice ?? plan.price);
+
+              const activeUSDSubPrice = isPromoActive
+                ? (plan.promoSubPrice ?? plan.subPrice ?? "")
+                : (plan.MRPsubPrice ?? plan.actualSubPrice ?? plan.subPrice ?? "");
+
+              // 2. Resolve INR Pricing
+              const activeINRPrice = isPromoActive
+                ? (plan.promoPriceINR ?? plan.priceINR ?? plan.actualPriceINR ?? plan.price)
+                : (plan.MRPpriceINR ?? plan.mrpINR ?? plan.actualPriceINR ?? plan.priceINR ?? plan.price);
+
+              const activeINRSubPrice = isPromoActive
+                ? (plan.promoSubPriceINR ?? plan.subPriceINR ?? "")
+                : (plan.MRPsubPriceINR ?? plan.mrpSubPriceINR ?? plan.actualSubPriceINR ?? plan.subPriceINR ?? "");
+
+              const showINR =
+                activeIsFromIndia &&
+                activeINRPrice !== undefined &&
+                activeINRPrice !== null &&
+                activeINRPrice !== "" &&
+                activeINRPrice !== 0 &&
+                activeINRPrice !== "0";
+
+              const cleanINRPrice =
+                activeINRPrice !== undefined && activeINRPrice !== null
+                  ? String(activeINRPrice).replace(/,/g, "").trim()
+                  : "0";
+              const displayINRPrice = Number(cleanINRPrice).toLocaleString("en-IN");
+
+              // 3. Strikethrough MRP Anchor when Promo is active
+              const inrMRPToDisplay =
+                plan.MRPpriceINR ?? plan.mrpINR ?? plan.actualPriceINR ?? cleanINRPrice;
+              const cleanMRP =
+                inrMRPToDisplay !== undefined && inrMRPToDisplay !== null
+                  ? String(inrMRPToDisplay).replace(/,/g, "").trim()
+                  : "0";
+              const inrMRPSubToDisplay =
+                plan.MRPsubPriceINR ?? plan.actualSubPriceINR ?? plan.subPriceINR ?? "";
+
+              const activeSpecialOfferText = showINR
+                ? (plan.specialOfferTextINR || plan.SpecialOfferTextINR || plan.SpecialOfferText || "")
+                : (plan.SpecialOfferText || "");
 
               return `
-              <div class="plan-card ${validData?.some((x) => x.isPromoPrice == "Yes") && PromoPlan === "Yes" ? " bigPadding MRPCardStyles" : " smallPadding"}
+              <div class="plan-card ${validData?.some((x) => x.isPromoPrice === "Yes") && PromoPlan === "Yes" ? " bigPadding MRPCardStyles" : " smallPadding"}
                 ${plan.MRPprice && PromoPlan === "Yes" ? " paddingStylesOfCard" : ""}
-                ${index === validData.length - 1 && plan.MRPprice && PromoPlan === "Yes" && isPromoPrice ? " EnterPriseCard" : index === validData.length - 1 ? "featured" : ""}
-                ${!plan.MRPprice && plan.title && PromoPlan === "Yes" && isPromoPrice && plan.title === "Enterprise" ? " EnterpriseCardColor" : ""}">
+                ${index === validData.length - 1 && plan.MRPprice && PromoPlan === "Yes" && isPromoActive ? " EnterPriseCard" : index === validData.length - 1 ? "featured" : ""}
+                ${!plan.MRPprice && plan.title && PromoPlan === "Yes" && isPromoActive && plan.title === "Enterprise" ? " EnterpriseCardColor" : ""}">
                 
-                ${plan.SpecialOfferText && PromoPlan === "Yes" && isPromoPrice ? `<div class="save-badge"><span class="Promo-Offtext">${plan.SpecialOfferText}</span><i class="LimitedOffer"> Limited time offer*</i></div>` : ""}
+                ${activeSpecialOfferText && PromoPlan === "Yes" && isPromoActive ? `<div class="save-badge"><span class="Promo-Offtext">${activeSpecialOfferText}</span><i class="LimitedOffer"> Limited time offer*</i></div>` : ""}
                 
                 <h4 class="plan-title">${plan.title}</h4>
                 
-                <div class="${plan.MRPprice && PromoPlan === "Yes" && isPromoPrice ? "FlexStyles" : "plan-price"}">
+                <div class="${isPromoActive && (plan.MRPprice || cleanMRP !== "0") ? "FlexStyles" : "plan-price"}">
                   ${isContactus
                     ? `<div class="customPricetext">${plan.ContactusDescription || "Contact Us"}</div>`
                     : isFree
                     ? `<div>Free</div>`
-                    : (plan.MRPprice && PromoPlan === "Yes" && isPromoPrice)
-                    ? (showINR
-                        ? `
+                    : isPromoActive && (plan.MRPprice || cleanMRP !== "0")
+                    ? showINR
+                      ? `
                           <div class="ActualPriceandPlanPrice">
                             <div class="ActualPrice">
-                              &#8377;${plan.MRPpriceINR ? Number(plan.MRPpriceINR).toLocaleString("en-IN") : Number(plan.actualPriceINR || plan.priceINR).toLocaleString("en-IN")}
-                              <div class="SubPriceUI">${plan.MRPsubPriceINR ?? plan.actualSubPriceINR ?? plan.subPriceINR ?? ""}</div>
+                              &#8377;${Number(cleanMRP).toLocaleString("en-IN")}
+                              <div class="SubPriceUI">${inrMRPSubToDisplay}</div>
                               <span class="Borderline"></span>
                             </div>
                             <div class="PremiumPriceStyles">
-                              &#8377;${Number(plan.promoPriceINR ?? plan.priceINR).toLocaleString("en-IN")}
-                              <div class="SubPriceUI">${plan.promoSubPriceINR ?? plan.subPriceINR ?? ""}</div>
+                              &#8377;${displayINRPrice}
+                              <div class="SubPriceUI">${activeINRSubPrice}</div>
                             </div>
                           </div>
                         `
-                        : `
+                      : `
                           <div class="ActualPriceandPlanPrice">
                             <div class="ActualPrice">
-                              $${plan.MRPprice}
+                              $${plan.MRPprice ?? plan.actualPrice ?? plan.price}
                               <div class="SubPriceUI">${plan.MRPsubPrice ?? ""}</div>
                               <span class="Borderline"></span>
                             </div>
                             <div class="PremiumPriceStyles">
-                              $${plan.price}
-                              <div class="SubPriceUI">${plan.subPrice ?? ""}</div>
+                              $${activeUSDPrice}
+                              <div class="SubPriceUI">${activeUSDSubPrice ?? ""}</div>
                             </div>
                           </div>
                         `
-                      )
                     : showINR
                     ? `
                       <div class="rupee-price-wrapper">
                         <span class="rupee-price-icon">&#8377;</span>
                         <span class="rupee-price">${displayINRPrice}</span>
                       </div>
-                      <div class="SubPriceUI">${plan.subPriceINR ?? ""}</div>
+                      <div class="SubPriceUI">${activeINRSubPrice}</div>
                     `
                     : `
-                      <div>$${plan.price}</div>
-                      <div class="SubPriceUI">${plan.subPrice ?? ""}</div>
+                      <div>$${activeUSDPrice}</div>
+                      <div class="SubPriceUI">${activeUSDSubPrice ?? ""}</div>
                     `
                   }
                 </div>
@@ -279,7 +391,32 @@ const CustomPlans = ({ AppName }) => {
                   : ""
                 }
 
-                ${plan.SpecialDescription && plan.MRPprice && PromoPlan === "Yes" && isPromoPrice
+                ${LiteUserBased === "Yes" && !isContactus
+                  ? `<div>
+                      <div class="plan-price">
+                        ${plan.LiteUserprice == 0
+                          ? `<div>Free</div>`
+                          : !activeIsFromIndia
+                          ? `<div>$${plan.LiteUserprice}</div>
+                             <div class="SubPriceUI">${plan.LiteUsersubPrice ?? ""}</div>`
+                          : plan.LiteUserpriceINR
+                          ? `<div class="rupee-price-wrapper">
+                               <span class="rupee-price-icon">&#8377;</span>
+                               <span class="rupee-price">${Number(String(plan.LiteUserpriceINR).replace(/,/g, "")).toLocaleString("en-IN")}</span>
+                             </div>
+                             <div class="SubPriceUI">${plan.LiteUsersubPriceINR ?? ""}</div>`
+                          : `<div>$${plan.LiteUserprice}</div>
+                             <div class="SubPriceUI">${plan.LiteUsersubPrice ?? ""}</div>`
+                        }
+                      </div>
+                      <p class="billing-info" style="visibility:${plan.LiteUserprice == 0 ? "hidden" : "visible"};">
+                        per lite user / month, billed yearly
+                      </p>
+                    </div>`
+                  : ""
+                }
+
+                ${plan.SpecialDescription && (plan.MRPprice || cleanMRP !== "0") && PromoPlan === "Yes" && isPromoActive
                   ? `<p class="special-description">${plan.SpecialDescription}</p>`
                   : ""
                 }
@@ -293,19 +430,19 @@ const CustomPlans = ({ AppName }) => {
                     .map((feature) => {
                       const displayFeature = formatDynamicFeatureText(feature, plan, activeIsFromIndia);
                       return displayFeature
-                        ? `<li><span class="tick-icon"><div class="checkIconandFeature"><span class="checkmarkicon">&#10003;</span></span><span class="helpdesktoolTipStyles">${displayFeature}</span></div></li>`
+                        ? `<li><span class="tick-icon"><div class="checkIconandFeature"><span class="checkmarkicon">&#10003;</span></div></span><span class="helpdesktoolTipStyles">${displayFeature}</span></li>`
                         : "";
                     })
                     .join("")}
                 </ul>
 
                 <div class="custom-elementor-shortcode">
-                  <button class="buy-price ${index === validData.length - 1 && (!plan.MRPprice || PromoPlan !== "Yes" || !isPromoPrice) ? "CustomAddToCartEnterprise" : "CustomAddToCart"}"
+                  <button class="buy-price ${index === validData.length - 1 && (!plan.MRPprice || PromoPlan !== "Yes" || !isPromoActive) ? "CustomAddToCartEnterprise" : "CustomAddToCart"}"
                     id="${isContactus ? "RequestLicenseEnterprise" : (isFree || showPriceFor.includes(plan.title)) ? "openCustomPricePopup" : `std${index + 1}`}"
                     data-ids="${3154 + index}">
                     <a href="#!" id="std${index + 1}1">
                       ${isContactus
-                        ? "Request License"
+                        ? (plan.title === "Enterprise" && (appNameLower.includes("clm") || appNameLower.includes("contract")) ? "Let’s Connect" : "Request License")
                         : (isFree || showPriceFor.includes(plan.title))
                         ? "Request License"
                         : "Add To Cart"}
@@ -331,7 +468,7 @@ const CustomPlans = ({ AppName }) => {
         const addToCartButton = document.getElementById(`std${index + 1}`);
         if (addToCartButton) {
           addToCartButton.addEventListener("click", () =>
-            getTxID(plan, LiteUserBased, activeIsFromIndia)
+            getTxID(plan, LiteUserBased, activeIsFromIndia, PromoPlan, plans.ProductName, UserBased)
           );
         }
       });
@@ -363,7 +500,7 @@ const CustomPlans = ({ AppName }) => {
     return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
-  function createProductItem(img, name, description, price, GUID, isINRItem = false) {
+  function createProductItem(img, name, description, price, GUID, isINRItem = false, select = {}) {
     return {
       price: {
         description: description || "",
@@ -379,6 +516,11 @@ const CustomPlans = ({ AppName }) => {
         custom_data: {
           selectedYear: "1 year",
           productGuid: GUID || name || "",
+          appName: select.appName || "",
+          planTitle: select.planTitle || "",
+          itemType: select.itemType || "plan",
+          addOnName: select.addOnName || "",
+          region: isINRItem ? "IN" : "INTL",
         },
         product: {
           name: name || "",
@@ -426,15 +568,119 @@ const CustomPlans = ({ AppName }) => {
     if (enterprisePopup) enterprisePopup.style.display = "none";
   }
 
-  async function getTxID(plan, LiteUserBased, activeIsFromIndia = isFromIndia) {
-    const useINR = activeIsFromIndia && Boolean(plan?.priceINR);
-    const mainPrice = useINR ? (plan.TotalPriceINR || plan.priceINR) : plan?.TotalPrice;
+  async function getTxID(
+    plan,
+    LiteUserBased,
+    activeIsFromIndia = isFromIndia,
+    globalPromoPlan = "No",
+    appName = "",
+    UserBased = "No"
+  ) {
+    const sel = (itemType, extra = {}) => ({
+      appName,
+      planTitle: plan?.title || "",
+      itemType,
+      ...extra,
+    });
+
+    const hasINRPrice = Boolean(
+      (plan?.priceINR && plan.priceINR !== 0 && plan.priceINR !== "0") ||
+        (plan?.actualPriceINR && plan.actualPriceINR !== 0 && plan.actualPriceINR !== "0") ||
+        (plan?.mrpINR && plan.mrpINR !== 0 && plan.mrpINR !== "0")
+    );
+    const useINR = activeIsFromIndia && hasINRPrice;
+
+    const isPromoActive =
+      (globalPromoPlan === "Yes" || plan?.PromoPlan === "Yes") && plan?.isPromoPrice === "Yes";
+
+    const userMultiplier = UserBased === "Yes" ? Number(plan?.NoOfUsers) || 1 : 1;
+
+    const inrSub = plan?.actualSubPriceINR ?? plan?.MRPsubPriceINR ?? plan?.subPriceINR ?? "00";
+    const baseMonthlyINR = Number(plan?.actualPriceINR ?? plan?.MRPpriceINR ?? plan?.mrpINR ?? 0);
+    const fullMonthlyINR = baseMonthlyINR > 0 ? baseMonthlyINR + Number(inrSub) / 100 : 0;
+
+    const calculatedMRPAnnualINR =
+      fullMonthlyINR > 0 ? Math.round(fullMonthlyINR * 12 * userMultiplier * 100) / 100 : null;
+
+    const usdSub = plan?.actualSubPrice ?? plan?.MRPsubPrice ?? plan?.subPrice ?? "00";
+    const baseMonthlyUSD = Number(plan?.actualPrice ?? plan?.MRPprice ?? plan?.price ?? 0);
+    const fullMonthlyUSD = baseMonthlyUSD > 0 ? baseMonthlyUSD + Number(usdSub) / 100 : 0;
+
+    const calculatedMRPAnnualUSD =
+      fullMonthlyUSD > 0 ? Math.round(fullMonthlyUSD * 12 * userMultiplier * 100) / 100 : null;
+
+    const activeUSDTotal = isPromoActive
+      ? (plan?.promoTotalPrice ?? plan?.TotalPrice)
+      : (plan?.MRPTotalPrice ?? calculatedMRPAnnualUSD ?? plan?.TotalPrice);
+
+    const activeINRTotal = isPromoActive
+      ? (plan?.promoTotalPriceINR ?? plan?.TotalPriceINR ?? plan?.priceINR)
+      : (plan?.MRPTotalPriceINR ?? calculatedMRPAnnualINR ?? plan?.TotalPriceINR ?? plan?.priceINR);
+
+    const mainPrice = useINR ? activeINRTotal : activeUSDTotal;
 
     let staticbody = {
       items:
         isStringValidated(plan?.AddOns?.[0]?.name) &&
         plan?.AddOns?.[0]?.price &&
         plan?.AddOns?.[0]?.price != 0
+          ? LiteUserBased == "Yes"
+            ? [
+                createProductItem(
+                  plan?.ProductImage,
+                  plan?.ProductTitle,
+                  plan?.ProductDescription,
+                  mainPrice,
+                  plan?.ProductGUID,
+                  useINR,
+                  sel("plan")
+                ),
+                createProductItem(
+                  plan?.ProductImage,
+                  plan?.ProductTitleLiteUser,
+                  plan?.ProductDescriptionLiteUser,
+                  useINR && plan?.LiteUserTotalPriceINR
+                    ? plan.LiteUserTotalPriceINR
+                    : plan?.LiteUserTotalPrice,
+                  plan?.ProductGUID,
+                  useINR,
+                  sel("lite")
+                ),
+                ...plan?.AddOns?.map((addOn) =>
+                  createProductItem(
+                    plan?.ProductImage,
+                    addOn?.name,
+                    addOn?.description,
+                    useINR && addOn?.priceINR ? addOn.priceINR : addOn?.price,
+                    addOn?.guid,
+                    useINR,
+                    sel("addon", { addOnName: addOn?.name || "" })
+                  )
+                ),
+              ]
+            : [
+                createProductItem(
+                  plan?.ProductImage,
+                  plan?.ProductTitle,
+                  plan?.ProductDescription,
+                  mainPrice,
+                  plan?.ProductGUID,
+                  useINR,
+                  sel("plan")
+                ),
+                ...plan?.AddOns?.map((addOn) =>
+                  createProductItem(
+                    plan?.ProductImage,
+                    addOn?.name,
+                    addOn?.description,
+                    useINR && addOn?.priceINR ? addOn.priceINR : addOn?.price,
+                    addOn?.guid,
+                    useINR,
+                    sel("addon", { addOnName: addOn?.name || "" })
+                  )
+                ),
+              ]
+          : LiteUserBased == "Yes"
           ? [
               createProductItem(
                 plan?.ProductImage,
@@ -442,17 +688,19 @@ const CustomPlans = ({ AppName }) => {
                 plan?.ProductDescription,
                 mainPrice,
                 plan?.ProductGUID,
-                useINR
+                useINR,
+                sel("plan")
               ),
-              ...plan?.AddOns?.map((addOn) =>
-                createProductItem(
-                  plan?.ProductImage,
-                  addOn?.name,
-                  addOn?.description,
-                  useINR && addOn?.priceINR ? addOn.priceINR : addOn?.price,
-                  addOn?.guid,
-                  useINR
-                )
+              createProductItem(
+                plan?.ProductImage,
+                plan?.ProductTitleLiteUser,
+                plan?.ProductDescriptionLiteUser,
+                useINR && plan?.LiteUserTotalPriceINR
+                  ? plan.LiteUserTotalPriceINR
+                  : plan?.LiteUserTotalPrice,
+                plan?.ProductGUID,
+                useINR,
+                sel("lite")
               ),
             ]
           : [
@@ -462,7 +710,8 @@ const CustomPlans = ({ AppName }) => {
                 plan?.ProductDescription,
                 mainPrice,
                 plan?.ProductGUID,
-                useINR
+                useINR,
+                sel("plan")
               ),
             ],
     };
@@ -471,20 +720,22 @@ const CustomPlans = ({ AppName }) => {
       ? JSON.parse(decryptFromBase64Url(localStorage.getItem("storedUpdatedAppURL")))
       : [];
 
-    let currency_code = useINR ? "INR" : (Existingcart?.currency_code || "USD");
-    let currency_symbol = useINR ? "₹" : (Existingcart?.currency_symbol || "$");
+    let currency_code = useINR ? "INR" : Existingcart?.currency_code || "USD";
+    let currency_symbol = useINR ? "₹" : Existingcart?.currency_symbol || "$";
     let userInfo = Existingcart ? Existingcart?.userInfo || {} : {};
 
     let NewCurrentItems = staticbody?.items;
-    let finalCartItems = Existingcart?.items
-      ? Existingcart?.items?.concat(NewCurrentItems)
-      : NewCurrentItems;
+    let finalCartItems =
+      Existingcart?.currency_code === currency_code && Array.isArray(Existingcart?.items)
+        ? Existingcart.items.concat(NewCurrentItems)
+        : NewCurrentItems;
 
     const uniqueCartItems = filterUniqueProducts(finalCartItems);
     let URL = JSON.stringify({
       items: uniqueCartItems,
       currency_code: currency_code,
       currency_symbol: currency_symbol,
+      currency: currency_code,
       userInfo: userInfo,
     });
 
@@ -505,7 +756,7 @@ const CustomPlans = ({ AppName }) => {
 
   return (
     <>
-      <div id="pricing-widget-container" data-plan-type="Asset 365">
+      <div id="pricing-widget-container" data-plan-type={AppName || "Asset 365"}>
         <div className="loader-wrapper">
           <div className="loader">
             <span></span>

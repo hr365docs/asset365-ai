@@ -8,7 +8,7 @@ const Commanfeatuertabs = (props) => {
 
   return (
     <div className="tabs-container">
-      {/* <div className='featuerheadding'>Features of Performance Management 365</div> */}
+      {/* <div className='featuerheadding'>Features of Performance 365</div> */}
       <div className="tabs">
         
         {/* <span> */}

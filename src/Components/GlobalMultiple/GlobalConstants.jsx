@@ -5791,7 +5791,7 @@ export const getAppName = () => {
   } else if (PageURL.includes("employee-onboarding-365") || PageURL.includes("onboarding")) {
     return "Employee Onboarding 365";
   } else if (PageURL.includes("performance-management-365") || PageURL.includes("performance")) {
-    return "Performance Management 365";
+    return "Performance 365";
   } else if (PageURL.includes("sharepoint-contract-management-software") || PageURL.includes("contract-management-365") || PageURL.includes("contract")) {
     return "CLM 365 - Contract Management";
   } else if (PageURL.includes("task-management-365") || PageURL.includes("task")) {

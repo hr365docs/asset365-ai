@@ -129,7 +129,7 @@ function SpecailButtons(props) {
     { key: "Helpdesk 365", text: "Helpdesk 365" },
     { key: "Asset 365", text: "Asset 365" },
     { key: "Employee Onboarding 365", text: "Employee Onboarding 365" },
-    { key: "Performance Management 365", text: "Performance Management 365" },
+    { key: "Performance 365", text: "Performance 365" },
     { key: "Time Off Manager 365", text: "Time Off Manager 365" },
     { key: "Timesheet 365", text: "Timesheet 365" },
     { key: "Expense 365", text: "Expense 365" },

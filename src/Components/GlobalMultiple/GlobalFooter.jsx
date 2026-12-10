@@ -42,7 +42,7 @@ const GlobalFooter = () => {
               <a href="https://www.apps365.com/sharepoint-expense-tracker-365/" className="footer-link">Expense 365</a>
             </li>
             <li className="footer-list-item">
-              <a href="https://www.apps365.com/sharepoint-performance-management-365/" className="footer-link">Performance Management 365</a>
+              <a href="https://www.apps365.com/sharepoint-performance-management-365/" className="footer-link">Performance 365</a>
             </li>
           </ul>
         </div>

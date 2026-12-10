@@ -199,7 +199,7 @@ export const CelebrateOffer = (props) => {
                 <div className='Section1Part1'>
                   <img className='BizAppsImages' src="https://ik.imagekit.io/zn4au2jftpm5/hr365/Icons/Icons-1200px/EPM365_i1g5rforZ2.png?updatedAt=1699945886227" alt="" />
                   <div className='ProductNameDes'>
-                    <h3 class="ProductsName" >Performance Management 365</h3>
+                    <h3 class="ProductsName" >Performance 365</h3>
                     <p className='ParagraphforBizApp' >Empower your teams and boost productivity with Microsoft Performance Solutions.</p>
                   </div>
                   <div id='BizApps365'></div>

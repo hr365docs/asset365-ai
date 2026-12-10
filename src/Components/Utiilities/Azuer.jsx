@@ -22,7 +22,7 @@ export default function Azuer({userCount}) {
           </h3>
           <div className='Hr_flexpm HR_MT'>
             <DemoButtons  demobtnText="Book a Asset 365 Demo" trailbtnText="Start your 14-Day Free Trial" />
-            {/* <a href={PDF} download="Performance Management 365.pdf">
+            {/* <a href={PDF} download="Performance 365.pdf">
             <button className="downloadnow">Download Now</button>
             </a> */}
           </div>

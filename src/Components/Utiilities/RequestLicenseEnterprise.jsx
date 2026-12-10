@@ -36,7 +36,7 @@ export const RequestLicenseEnterprise = ({ handleClosepopup }) => {
         } else if (PageURL.includes("employee-onboarding")) {
             return "Employee Onboarding 365";
         } else if (PageURL.includes("performance-management")) {
-            return "Performance Management 365";
+            return "Performance 365";
         } else if (PageURL.includes("contract")) {
             return "CLM 365 - Contract Management";
         } else if (PageURL.includes("timesheet")) {

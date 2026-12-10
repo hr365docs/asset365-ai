@@ -86,7 +86,7 @@ function Homepage() {
         <div className="HR_HomePagesection">
           <label>
             <Link className="MB_heading" to="/performance-management-365">
-              Performance Management 365
+              Performance 365
             </Link>
           </label>
           <p className="MB_pera">
