@@ -155,8 +155,8 @@ function Asset365ai() {
 
   const featuresEndtoEnd = [
     {
-      title: "AI-Powered Asset Tracking ",
-      desc: "Automatically organize asset information, identify asset details, and improve visibility with AI-powered asset management capabilities.",
+      title: "AI-Native Asset Tracking ",
+      desc: "Automatically organize asset information, identify asset details, and improve visibility with AI-native asset management capabilities.",
       icon: (<>
         <div className="feature-icon fi-teal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l3 3"></path></svg></div></>)
     },
@@ -354,7 +354,7 @@ function Asset365ai() {
     },
     {
       title: '16. Does Asset 365 AI use AI for asset management?',
-      content: `Yes. Asset 365 AI includes AI-powered capabilities to help organizations analyze asset information, improve visibility, and automate asset management activities.`
+      content: `Yes. Asset 365 AI includes AI-native capabilities to help organizations analyze asset information, improve visibility, and automate asset management activities.`
     },
     {
       title: '17. How quickly can we deploy Asset 365 AI?',
@@ -374,16 +374,16 @@ function Asset365ai() {
 
   const tabs = [
     {
-      id: 6, title: 'AI Powered', Heading: 'Manage Assets Smarter With AI-Powered Intelligence', content: (
+      id: 6, title: 'AI Powered', Heading: 'Manage Assets Smarter With AI-Native Intelligence', content: (
         <ul>
           <li>Automatically categorize and organize asset information to improve visibility and reduce manual effort.</li>
-          <li>Use AI-powered insights to identify asset details, ownership information, and lifecycle status faster.</li>
+          <li>Use AI-native insights to identify asset details, ownership information, and lifecycle status faster.</li>
           <li>Generate intelligent summaries and recommendations to help teams make better asset management decisions.</li>
           <li>Automate repetitive asset management tasks, notifications, and routine workflows.</li>
           <li id='Comparison'>Use AI capabilities with Microsoft 365 to access relevant asset information and improve operational efficiency.</li>
         </ul>
       ),
-      image: 'https://ik.imagekit.io/apps365/Lp-pages/Asset-AI-Powered.png'
+      image: 'https://ik.imagekit.io/apps365/Lp-pages/Asset-AI-Native.png'
     },
     {
       id: 1, title: 'Microsoft Ecosystem', Heading: 'Built Natively for Microsoft 365', content: (
@@ -417,7 +417,7 @@ function Asset365ai() {
           <li>Enable employees and administrators to manage assets with minimal training.</li>
           <li>Improve productivity with a familiar Microsoft 365 experience.</li>
         </ul>
-      ), image: 'https://ik.imagekit.io/apps365/Lp-pages/Asset-AI-Powered.png'
+      ), image: 'https://ik.imagekit.io/apps365/Lp-pages/Asset-AI-Native.png'
     },
     {
       id: 4, title: 'Workflow Automation', Heading: 'Automate Asset Management Workflows', content: (
@@ -448,7 +448,7 @@ function Asset365ai() {
   const Boxs = [
     {
       image: "https://ik.imagekit.io/cubiclogics/Helpdesk-LP/AI%20Copilot%20Assistance.svg",
-      text: "AI-Powered"
+      text: "AI-Native"
     },
     {
       image: "https://ik.imagekit.io/apps365/Lp-pages/Role%20based%20permissions.svg",
@@ -492,7 +492,7 @@ function Asset365ai() {
   ];
 
   const Aisteps = [
-    "Automatically categorize and organize asset records with AI-powered intelligence",
+    "Automatically categorize and organize asset records with AI-native intelligence",
     "Generate context-aware asset summaries and insights in seconds",
     "Recommend relevant asset actions and next steps based on asset information",
     "Use asset history and lifecycle data to support informed management decisions",
@@ -514,7 +514,7 @@ function Asset365ai() {
 
   const features = [
     "Built inside Microsoft 365",
-    "AI-Powered Asset Tracking",
+    "AI-Native Asset Tracking",
     "SharePoint-Based Asset Management",
   ];
 
@@ -670,15 +670,15 @@ function Asset365ai() {
               <div className='asset-hero-overlay'>
                 <div className='clm-hero-slide-content'>
                   <div className="hero-wrapper">
-                    <h1 className="hero-badge">AI-Powered Asset Management Software Built for Microsoft 365</h1>
+                    <h1 className="hero-badge">AI-Native Asset Management Software Built for Microsoft 365</h1>
 
                     <h2 className="hero-heading">
-                      AI-Powered Asset Management Software to Track, Manage, and Optimize Your IT Assets
+                      AI-Native Asset Management Software to Track, Manage, and Optimize Your IT Assets
                     </h2>
 
                     <p className="hero-desc">
                       <strong>Stop managing assets across spreadsheets, disconnected tools, and manual processes. </strong>
-                      <span>Asset 365 is an AI-powered asset management solution built for Microsoft 365 that helps organizations track hardware and software assets, ownership, and complete asset lifecycle from one place. Gain real-time asset visibility, automate tracking and workflows, and maintain accurate asset records across your organization.</span>
+                      <span>Asset 365 is an AI-native asset management solution built for Microsoft 365 that helps organizations track hardware and software assets, ownership, and complete asset lifecycle from one place. Gain real-time asset visibility, automate tracking and workflows, and maintain accurate asset records across your organization.</span>
                     </p>
 
                     <div className="hero-cta">
@@ -731,7 +731,7 @@ function Asset365ai() {
                 </h2>
 
                 <p>
-                  Managing assets across spreadsheets, disconnected systems, and manual processes creates visibility gaps, ownership issues, and lifecycle challenges. Asset 365 brings asset tracking, inventory management, and lifecycle control into one centralized Microsoft 365 asset management platform with AI-powered automation and real-time visibility.
+                  Managing assets across spreadsheets, disconnected systems, and manual processes creates visibility gaps, ownership issues, and lifecycle challenges. Asset 365 brings asset tracking, inventory management, and lifecycle control into one centralized Microsoft 365 asset management platform with AI-native automation and real-time visibility.
                 </p>
               </div>
 
@@ -779,7 +779,7 @@ function Asset365ai() {
                 </h2>
 
                 <p>
-                  <strong>AI-Powered Asset Management Assistant Built for Microsoft 365 </strong><br />
+                  <strong>AI-Native Asset Management Assistant Built for Microsoft 365 </strong><br />
                   Asset 365 AI Agent helps organizations manage assets smarter by automating repetitive tasks, improving asset visibility, and providing intelligent insights across the asset lifecycle. It helps teams analyze asset information, identify relevant details, summarize asset records, and support faster decision-making within the Microsoft 365 ecosystem.
                 </p>
               </div>
@@ -881,7 +881,7 @@ function Asset365ai() {
               </div>
             </div>
           </section>
-          <OverviewExpense365 MainHeading="Microsoft 365 Asset Management System with AI-Powered Asset Intelligence " />
+          <OverviewExpense365 MainHeading="Microsoft 365 Asset Management System with AI-Native Asset Intelligence " />
         </div>
 
         <div className='work-section'>
@@ -891,7 +891,7 @@ function Asset365ai() {
             </h2>
 
             <p>
-              Asset 365 AI connects every stage of asset management into one structured workflow from asset registration and assignment to lifecycle tracking, AI-powered insights, and reporting, all within your Microsoft 365 environment.
+              Asset 365 AI connects every stage of asset management into one structured workflow from asset registration and assignment to lifecycle tracking, AI-native insights, and reporting, all within your Microsoft 365 environment.
             </p>
           </div>
           <div className='work-info'>
@@ -974,7 +974,7 @@ function Asset365ai() {
             </h2>
 
             <p className="manage-footer-description">
-              Replace spreadsheets, manual updates, and disconnected tools with an AI-powered Microsoft 365 asset management platform. Centralize asset tracking, automate workflows, and gain complete visibility across your entire asset lifecycle with Asset 365.
+              Replace spreadsheets, manual updates, and disconnected tools with an AI-native Microsoft 365 asset management platform. Centralize asset tracking, automate workflows, and gain complete visibility across your entire asset lifecycle with Asset 365.
             </p>
             <div style={{ display: "flex", justifyContent: "center", padding: "2vw 0vw" }}>
               <DemoButtons isreverse={true}

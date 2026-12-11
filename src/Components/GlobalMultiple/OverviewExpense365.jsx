@@ -38,7 +38,7 @@ function OverviewExpense365(props) {
     return (
         <>
             <div style={{ background: "none" }} className="overviewsection ETOverViewSection" >
-                <h2 className="HR_heading" style={{ marginBottom: "0vw", }}>Microsoft 365 Asset Management System with AI-Powered Asset Intelligence </h2>
+                <h2 className="HR_heading" style={{ marginBottom: "0vw", }}>Microsoft 365 Asset Management System with AI-Native Asset Intelligence </h2>
                 <p style={{ margin: "0" }}>Asset 365 AI helps organizations centralize asset tracking, automate asset workflows, and gain real-time visibility across their entire asset lifecycle. Built on Microsoft 365, Asset 365 AI enables teams to track ownership, inventory, assignments, and asset changes while working seamlessly across SharePoint, Microsoft Teams, and the Microsoft ecosystem.
                 </p>
 
