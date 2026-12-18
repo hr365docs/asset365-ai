@@ -374,7 +374,7 @@ function Asset365ai() {
 
   const tabs = [
     {
-      id: 6, title: 'AI Powered', Heading: 'Manage Assets Smarter With AI-Native Intelligence', content: (
+      id: 6, title: 'AI-Native', Heading: 'Manage Assets Smarter With AI-Native Intelligence', content: (
         <ul>
           <li>Automatically categorize and organize asset information to improve visibility and reduce manual effort.</li>
           <li>Use AI-native insights to identify asset details, ownership information, and lifecycle status faster.</li>
