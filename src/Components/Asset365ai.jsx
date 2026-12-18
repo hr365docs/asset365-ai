@@ -383,7 +383,7 @@ function Asset365ai() {
           <li id='Comparison'>Use AI capabilities with Microsoft 365 to access relevant asset information and improve operational efficiency.</li>
         </ul>
       ),
-      image: 'https://ik.imagekit.io/apps365/Lp-pages/Asset-AI-Native.png'
+      image: 'https://ik.imagekit.io/apps365/Lp-pages/Asset-AI-Powered.png'
     },
     {
       id: 1, title: 'Microsoft Ecosystem', Heading: 'Built Natively for Microsoft 365', content: (
@@ -417,7 +417,7 @@ function Asset365ai() {
           <li>Enable employees and administrators to manage assets with minimal training.</li>
           <li>Improve productivity with a familiar Microsoft 365 experience.</li>
         </ul>
-      ), image: 'https://ik.imagekit.io/apps365/Lp-pages/Asset-AI-Native.png'
+      ), image: 'https://ik.imagekit.io/apps365/Lp-pages/Asset-AI-Powered.png'
     },
     {
       id: 4, title: 'Workflow Automation', Heading: 'Automate Asset Management Workflows', content: (
