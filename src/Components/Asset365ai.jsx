@@ -549,72 +549,72 @@ function Asset365ai() {
         <ScrollToTop />
         <Header isComparison={true} />
 
-        {/* Christmas Sale Offer Marquee Bar (Only for Non-India Visitors) */}
+        {/* Year End Sale Offer Marquee Bar (Only for Non-India Visitors) */}
         {!isFromIndia && (
-          <div className="apps365-christmas-bar" aria-label="Christmas special offer">
-            <div className="apps365-christmas-marquee">
-              <div className="apps365-christmas-track">
+          <div className="apps365-yearendsale-bar" aria-label="Year End Sale special offer">
+            <div className="apps365-yearendsale-marquee">
+              <div className="apps365-yearendsale-track">
                 {/* First Group */}
-                <div className="apps365-christmas-group">
+                <div className="apps365-yearendsale-group">
                   <a
-                    href="https://www.apps365.com/christmas-sale-offer-form/"
+                    href="https://www.apps365.com/year-end-sale/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="apps365-christmas-item"
+                    className="apps365-yearendsale-item"
                   >
-                    <span className="apps365-christmas-icon">🎄</span>
+                    <span className="apps365-yearendsale-icon">🎉</span>
                     <span className="text">
-                      <strong>Christmas Sale Is Live! Get Up to 30% OFF</strong> -
-                      Celebrate the Season with Exclusive Savings!
+                      <strong>Year End Sale Is Live! Get Up to 30% OFF</strong> -
+                      End 2026 with Big Savings. Start 2027 Ahead!
                     </span>
-                    <span className="apps365-christmas-cta">Claim Your Offer Now</span>
+                    <span className="apps365-yearendsale-cta">Claim Your Offer Now</span>
                   </a>
 
                   <a
-                    href="https://www.apps365.com/christmas-sale-offer-form/"
+                    href="https://www.apps365.com/year-end-sale/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="apps365-christmas-item"
+                    className="apps365-yearendsale-item"
                   >
-                    <span className="apps365-christmas-icon">🎁</span>
+                    <span className="apps365-yearendsale-icon">✨</span>
                     <span className="text">
-                      <strong>Christmas Sale Is Live! Get Up to 30% OFF</strong> -
-                      Celebrate the Season with Exclusive Savings!
+                      <strong>Year End Sale Is Live! Get Up to 30% OFF</strong> -
+                      End 2026 with Big Savings. Start 2027 Ahead!
                     </span>
-                    <span className="apps365-christmas-cta">Claim Your Offer Now</span>
+                    <span className="apps365-yearendsale-cta">Claim Your Offer Now</span>
                   </a>
                 </div>
 
                 {/* Duplicate Group */}
-                <div className="apps365-christmas-group" aria-hidden="true">
+                <div className="apps365-yearendsale-group" aria-hidden="true">
                   <a
-                    href="https://www.apps365.com/christmas-sale-offer-form/"
+                    href="https://www.apps365.com/year-end-sale/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="apps365-christmas-item"
+                    className="apps365-yearendsale-item"
                     tabIndex={-1}
                   >
-                    <span className="apps365-christmas-icon">🎄</span>
+                    <span className="apps365-yearendsale-icon">🎉</span>
                     <span className="text">
-                      <strong>Christmas Sale Is Live! Get Up to 30% OFF</strong> -
-                      Celebrate the Season with Exclusive Savings!
+                      <strong>Year End Sale Is Live! Get Up to 30% OFF</strong> -
+                      End 2026 with Big Savings. Start 2027 Ahead!
                     </span>
-                    <span className="apps365-christmas-cta">Claim Your Offer Now</span>
+                    <span className="apps365-yearendsale-cta">Claim Your Offer Now</span>
                   </a>
 
                   <a
-                    href="https://www.apps365.com/christmas-sale-offer-form/"
+                    href="https://www.apps365.com/year-end-sale/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="apps365-christmas-item"
+                    className="apps365-yearendsale-item"
                     tabIndex={-1}
                   >
-                    <span className="apps365-christmas-icon">🎁</span>
+                    <span className="apps365-yearendsale-icon">✨</span>
                     <span className="text">
-                      <strong>Christmas Sale Is Live! Get Up to 30% OFF</strong> -
-                      Celebrate the Season with Exclusive Savings!
+                      <strong>Year End Sale Is Live! Get Up to 30% OFF</strong> -
+                      End 2026 with Big Savings. Start 2027 Ahead!
                     </span>
-                    <span className="apps365-christmas-cta">Claim Your Offer Now</span>
+                    <span className="apps365-yearendsale-cta">Claim Your Offer Now</span>
                   </a>
                 </div>
               </div>
@@ -639,21 +639,21 @@ function Asset365ai() {
               <div ref={slide1Ref} className='clm-hero-slide-item clm-hero-banner-slide'>
                 <div className='clm-hero-banner-container'>
                   <a
-                    href="https://www.apps365.com/christmas-sale-offer-form/"
+                    href="https://www.apps365.com/year-end-sale/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="clm-hero-banner-link"
-                    aria-label="Christmas Sale - Discount up to 30% Off"
+                    aria-label="Year End Salecdcd"
                   >
                     <picture>
                       <source
                         media="(max-width: 767px)"
-                        srcSet="https://ik.imagekit.io/apps365/Apps365/Website-Banner/Christmas-offer-banner-mobile.webp"
+                        srcSet="https://ik.imagekit.io/apps365/Offer-Image/Year%20End%20Sale%20Mobile%20banner.webp"
                       />
                       <img
                         className='clm-hero-banner-image'
-                        alt='Christmas Sale Discount up to 30% Off'
-                        src='https://ik.imagekit.io/apps365/Apps365/Website-Banner/Christmas-offer-sale-banner.webp'
+                        alt='Year End Sale'
+                        src='https://ik.imagekit.io/apps365/Offer-Image/Year%20End%20Sale%20website%20banner.webp'
                       />
                     </picture>
                   </a>
